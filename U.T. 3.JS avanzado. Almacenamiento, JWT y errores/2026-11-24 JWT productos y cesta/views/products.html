@@ -14,10 +14,49 @@
         img {
             height: 50px;
         }
+        header {
+            font-size: 3rem;
+        }
+
+        #tSpnCart::after {
+            content: attr(data-quantity);
+        }
+
+        table, tr, th, td {
+            border: solid;
+            border-collapse: collapse;
+        }
+        #tSpnCart+table {
+            display: none;
+
+        }
+        #tSpnCart:hover+table {
+            display: block;
+            font-size:1rem;
+            background-color: aqua;
+        }
     </style>
 </head>
 <body>
-    <header></header>
+    <header>
+        <span>Mercadillo Arcas</span>
+        <span id="tSpnCart" data-quantity="0">🛒</span>
+        <table>
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Price</th>
+                </tr>
+            </thead>
+                <tbody>
+                    <tfoot>
+                    <tr>
+                        <td><a href="./cart.html">Ver cesta</a></td>
+                    </tr>
+                </tfoot>
+            </tbody>
+        </table>
+    </header>
 
     <main>
         <h1 id="tH1Category">Productos</h1>

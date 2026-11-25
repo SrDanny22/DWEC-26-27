@@ -3,6 +3,11 @@ import { DummyService } from "../services/dummy.service.js";
 await setUp()
 
 async function setUp() {
+    document.querySelector('#tSpnCart').addEventListener('mouseover', showCart);
+    document.querySelector('#tSpnCart').addEventListener('click', _ => {
+        window.location = './cart.html';
+    });
+
     const token = checkToken();
     const categoryId = extractCategoryFromUrl();
 
@@ -17,6 +22,21 @@ async function setUp() {
     } else {
         
     }
+}
+
+function showCart() {
+    const cart = JSON.parse(window.localStorage.getItem('cart')) ?? [];
+    const nTbody = document.querySelector('#tSpnCart+table>tbody');
+    nTbody.innerHTML = '';
+
+    cart.forEach(item => {
+        nTbody.innerHTML += `
+            <tr>
+                <td>${item.title}</td>
+                <td>${item.price}</td>
+            </tr>
+        `;
+    });
 }
 
 function checkToken() {
@@ -47,22 +67,47 @@ function renderProducts(products) {
         const nTdTitle = nTr.appendChild(document.createElement('td'));
         nTdTitle.textContent = product.title;
 
+        const nTdImage = nTr.appendChild(document.createElement('td'));
+        const nImage = nTdImage.appendChild(document.createElement('img'));
+        nImage.src = product.thumbnail;
 
-        const nCheckbox = document.querySelector(`#tChk${product.id}`);
-        nCheckbox.addEventListener('change', productClickedHandler);
+        const nTdCheckbox = nTr.appendChild(document.createElement('td'));
+        const nCheckbox = nTdCheckbox.appendChild(document.createElement('input'));
+        nCheckbox.type = 'checkbox';
+        nCheckbox.id = `tChk${product.id}`;
+        nCheckbox.dataset.productId = product.id;
+        nCheckbox.dataset.productTitle = product.title;
+        nCheckbox.dataset.productPrice = product.price;
 
-        function productClickedHandler(e) {
+        nCheckbox.addEventListener('change', e => {
             const nCheckbox = e.target;
-            const productId = e.target.dataset.productId;
-            if (nCheckbox.checked) {
-                let cart = window.localStorage.getItem('cart');
-                if (!cart) {
-                    cart = [];
-                }
-                cart.push(productId);
-                window.localStorage.setItem('cart', JSON.stringify(cart));
+            const product = {
+                id: parseInt(nCheckbox.dataset.productId),
+                title: nCheckbox.dataset.productTitle,
+                price: nCheckbox.dataset.productPrice
             }
-        }
-    });
+            const productId = parseInt(nCheckbox.dataset.productId);
 
+            // Deserializo la cesta porque era un array
+            /** No es necesario ponerlo
+             * @type { Array }
+             */
+            let cart = JSON.parse(window.localStorage.getItem('cart'));
+            if (!cart) {
+                cart = [];
+            }
+            // Otra manera de hacerlo sin el if
+            // let cart = JSON.parse(window.localStorage.getItem('cart')) || [] o con el operador ??
+
+            if (nCheckbox.checked) {
+                cart.push(product);
+                // Serializo la cesta porque es un array
+            } else { // No es necesario saberse el else
+                cart.splice(cart.indexOf(productId), 1);
+            }
+            window.localStorage.setItem('cart', JSON.stringify(cart));
+            document.querySelector('#tSpnCart').dataset.quantity = cart.length;
+        });
+ 
+    });
 }
