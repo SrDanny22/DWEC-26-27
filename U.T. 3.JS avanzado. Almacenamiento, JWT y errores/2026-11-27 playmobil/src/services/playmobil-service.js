@@ -124,10 +124,10 @@ export class PlaymobilService {
         return data.boxes;
     }
 
-    async getBoxesById(token, boxId) {
+    async getBoxById(token, boxId) {
         // GET
 
-        const url = `http://127.0.0.1:8082/api/serie/${boxId}/boxes`;
+        const url = `http://127.0.0.1:8082/api/box/${boxId}`;
 
         // Comprueba si el servidor está encendido
         let response;
